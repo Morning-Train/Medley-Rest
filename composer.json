@@ -1,0 +1,33 @@
+{
+    "name": "morningmedley/rest",
+    "description": "A simple REST utility",
+    "keywords": [
+        "wordpress",
+        "morningtrain",
+        "rest"
+    ],
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Mathias Munk",
+            "email": "mh@morningtrain.dk"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "MorningMedley\\Rest\\": "src/",
+            "MorningMedley\\Facades\\": "facades/"
+        }
+    },
+    "require": {
+        "morningmedley/application": "^0.4",
+        "symfony/finder": "^v7"
+    },
+    "extra": {
+        "morningmedley": {
+            "providers": [
+                "MorningMedley\\Rest\\RestServiceProvider"
+            ]
+        }
+    }
+}

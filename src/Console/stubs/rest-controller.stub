@@ -1,0 +1,55 @@
+<?php
+
+namespace {{ controllernamespace }};
+
+use MorningMedley\Rest\Abstracts\AbstractRestController;
+
+class {{ classname }} extends AbstractRestController
+{
+    protected string $resource = '{{ resourcename }}';
+
+    public function permissionCheck(\WP_REST_Request $request): bool
+    {
+        return true;
+    }
+
+    public function getItems(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+
+        return \rest_ensure_response([]);
+    }
+
+    public function createItem(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+
+        return \rest_ensure_response([]);
+  }
+
+    public function getItem(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $id = $request->get_param('id');
+
+        return \rest_ensure_response([]);
+   }
+
+    public function updateItem(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $id = $request->get_param('id');
+
+        return \rest_ensure_response([]);
+    }
+
+    public function deleteItem(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
+    {
+        $id = $request->get_param('id');
+
+        return \rest_ensure_response([]);
+    }
+
+    protected function getSchemaProperties(): array
+    {
+        return [
+
+        ];
+    }
+}
