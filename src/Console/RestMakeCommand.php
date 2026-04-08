@@ -179,7 +179,7 @@ class RestMakeCommand extends GeneratorCommand
     {
         return [
             ['force', 'f', InputOption::VALUE_NONE, 'Create the controller even if the controller already exists'],
-            ['model', 'm', InputOption::VALUE_OPTIONAL, 'Model name to create rest resource for', false],
+            ['model', 'm', InputOption::VALUE_OPTIONAL, 'Create controller for model. Uses name if value is not specified.', false],
         ];
     }
 }
