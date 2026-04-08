@@ -4,6 +4,7 @@ namespace MorningMedley\Rest\Console;
 
 use Illuminate\Console\Concerns\CreatesMatchingTest;
 use Illuminate\Console\GeneratorCommand;
+use Illuminate\Console\ManuallyFailedException;
 use Illuminate\Support\Str;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputOption;
@@ -124,8 +125,10 @@ class RestMakeCommand extends GeneratorCommand
                 // Name without "Controller"
                 $name = substr($name, -10, strlen($name) - 10);
             }
-            if (in_array($name, $availableModels)) {
+            if (in_array($name, $availableModels) || $this->option('force')) {
                 $model = $name;
+            } else {
+                throw new ManuallyFailedException('Model "' . $name . '" does not exist.');
             }
         }
 
