@@ -7,6 +7,7 @@ use Illuminate\Console\GeneratorCommand;
 use Illuminate\Support\Str;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputOption;
+use function Laravel\Prompts\confirm;
 
 #[AsCommand(name: 'make:rest')]
 class RestMakeCommand extends GeneratorCommand
@@ -46,6 +47,10 @@ class RestMakeCommand extends GeneratorCommand
 
         $contents = parent::buildClass($name);
         $resourcename = Str::slug(implode(' ', Str::ucsplit(str_replace('Controller', '', $className))));
+
+        if ($this->option('model') !== false) {
+            $contents = $this->replaceModelVarsInStub($contents);
+        }
 
         return str_replace(
             ['{{ classname }}', '{{ controllernamespace }}', '{{ resourcename }}'],
@@ -109,6 +114,28 @@ class RestMakeCommand extends GeneratorCommand
         return $name;
     }
 
+    protected function replaceModelVarsInStub(string $contents): string
+    {
+        $model = $this->option('model');
+        if ($model === null) {
+            $availableModels = $this->findAvailableModels();
+            $name = $this->getNameInput();
+            if (str_ends_with($name, 'Controller')) {
+                // Name without "Controller"
+                $name = substr($name, -10, strlen($name) - 10);
+            }
+            if (in_array($name, $availableModels)) {
+                $model = $name;
+            }
+        }
+
+        return str_replace(
+            ['{{ modelnamespace }}', '{{ modelname }}'],
+            [$this->qualifyModel($model), $model],
+            $contents,
+        );
+    }
+
     /**
      * Get the stub file for the generator.
      *
@@ -116,6 +143,12 @@ class RestMakeCommand extends GeneratorCommand
      */
     protected function getStub()
     {
+        if ($this->option('model') !== false) {
+            return $this->resolveStubPath(
+                '/stubs/model-rest-controller.stub',
+            );
+        }
+
         return $this->resolveStubPath(
             '/stubs/rest-controller.stub',
         );
@@ -143,6 +176,7 @@ class RestMakeCommand extends GeneratorCommand
     {
         return [
             ['force', 'f', InputOption::VALUE_NONE, 'Create the controller even if the controller already exists'],
+            ['model', 'm', InputOption::VALUE_OPTIONAL, 'Model name to create rest resource for', false],
         ];
     }
 }
