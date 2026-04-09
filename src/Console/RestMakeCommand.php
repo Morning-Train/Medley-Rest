@@ -45,7 +45,7 @@ class RestMakeCommand extends GeneratorCommand
     protected function buildClass($name)
     {
         $contents = parent::buildClass($name);
-        $resourcename = Str::slug(implode(' ', Str::ucsplit($this->getNameInput())));
+        $resourceName = Str::slug(implode(' ', Str::ucsplit($this->getNameInput()))); // kebab-case version of name
 
         if ($this->option('model') !== false) {
             $contents = $this->replaceModelVarsInStub($contents);
@@ -53,13 +53,13 @@ class RestMakeCommand extends GeneratorCommand
 
         return str_replace(
             ['{{ classname }}', '{{ resourcename }}'],
-            [$this->getClassName(), $resourcename],
+            [$this->getClassName(), $resourceName],
             $contents,
         );
     }
 
     /**
-     * Get the destination view path.
+     * Get the file destination path.
      *
      * @param  string  $name
      * @return string
@@ -71,27 +71,45 @@ class RestMakeCommand extends GeneratorCommand
         );
     }
 
-    protected function controllerPath($path = '')
+    /**
+     * Get the destination directory path.
+     *
+     * @param  string  $file
+     *
+     * @return string
+     */
+    protected function controllerPath($file = '')
     {
         $basePath = $this->laravel['config']['rest.paths'][0][1] ?? 'app/Http/Rest';
 
-        $path = implode(DIRECTORY_SEPARATOR, [$basePath, $path]);
+        $file = implode(DIRECTORY_SEPARATOR, [$basePath, $file]);
 
-        return $this->getLaravel()->basePath() . ($path ? DIRECTORY_SEPARATOR . $path : $path);
+        return $this->getLaravel()->basePath($file ? DIRECTORY_SEPARATOR . $file : $file);
     }
 
+    /**
+     * Get the full namespace for a given class, without the class name.
+     *
+     * @param  string  $name
+     * @return string
+     */
     protected function getNamespace($name)
     {
         return $this->laravel['config']['rest.paths'][0][0] ?? 'Http/Rest';
     }
 
+    /**
+     * Get the rest controller class name
+     *
+     * @return string
+     */
     protected function getClassName(): string
     {
         return $this->getNameInput() . 'Controller';
     }
 
     /**
-     * Get the desired hook name from the input.
+     * Get the desired resource name from the input without "Controller".
      *
      * @return string
      */
@@ -111,7 +129,8 @@ class RestMakeCommand extends GeneratorCommand
         if ($model === null) {
             $availableModels = $this->findAvailableModels();
             $name = $this->getNameInput();
-            
+
+            // Allow making rest controller for non-existing model if --force
             if (in_array($name, $availableModels) || $this->option('force')) {
                 $model = $name;
             } else {
