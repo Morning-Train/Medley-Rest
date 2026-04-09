@@ -32,7 +32,7 @@ class RestMakeCommand extends GeneratorCommand
      *
      * @var string
      */
-    protected $type = 'Rest';
+    protected $type = 'RestController';
 
     /**
      * Build the class with the given name.
@@ -44,18 +44,16 @@ class RestMakeCommand extends GeneratorCommand
      */
     protected function buildClass($name)
     {
-        [$className, $namespace] = $this->parseName($this->getNameInput());
-
         $contents = parent::buildClass($name);
-        $resourcename = Str::slug(implode(' ', Str::ucsplit(str_replace('Controller', '', $className))));
+        $resourcename = Str::slug(implode(' ', Str::ucsplit($this->getNameInput())));
 
         if ($this->option('model') !== false) {
             $contents = $this->replaceModelVarsInStub($contents);
         }
 
         return str_replace(
-            ['{{ classname }}', '{{ controllernamespace }}', '{{ resourcename }}'],
-            [$className, $namespace, $resourcename],
+            ['{{ classname }}', '{{ resourcename }}'],
+            [$this->getClassName(), $resourcename],
             $contents,
         );
     }
@@ -69,17 +67,8 @@ class RestMakeCommand extends GeneratorCommand
     protected function getPath($name)
     {
         return $this->controllerPath(
-            $this->trailingController($this->getNameInput()) . '.php',
+            $this->getClassName() . '.php',
         );
-    }
-
-    protected function trailingController(string $name): string
-    {
-        if (! str_ends_with($name, 'Controller')) {
-            $name .= 'Controller';
-        }
-
-        return $name;
     }
 
     protected function controllerPath($path = '')
@@ -91,16 +80,14 @@ class RestMakeCommand extends GeneratorCommand
         return $this->getLaravel()->basePath() . ($path ? DIRECTORY_SEPARATOR . $path : $path);
     }
 
-    protected function parseName($name)
+    protected function getNamespace($name)
     {
-        $name = $this->trailingController($name);
-        $parts = explode('/', $name);
-        $className = array_pop($parts);
+        return $this->laravel['config']['rest.paths'][0][0] ?? 'Http/Rest';
+    }
 
-        $baseNamespace = $this->laravel['config']['rest.paths'][0][0] ?? 'Http/Rest';
-        $nameSpace = implode('\\', [$baseNamespace, ...$parts]);
-
-        return [$className, $nameSpace];
+    protected function getClassName(): string
+    {
+        return $this->getNameInput() . 'Controller';
     }
 
     /**
@@ -111,6 +98,9 @@ class RestMakeCommand extends GeneratorCommand
     protected function getNameInput()
     {
         $name = trim($this->argument('name'));
+        if (str_ends_with($name, 'Controller')) {
+            $name = substr($name, -10, strlen($name) - 10);
+        }
 
         return $name;
     }
@@ -121,10 +111,7 @@ class RestMakeCommand extends GeneratorCommand
         if ($model === null) {
             $availableModels = $this->findAvailableModels();
             $name = $this->getNameInput();
-            if (str_ends_with($name, 'Controller')) {
-                // Name without "Controller"
-                $name = substr($name, -10, strlen($name) - 10);
-            }
+            
             if (in_array($name, $availableModels) || $this->option('force')) {
                 $model = $name;
             } else {
@@ -179,7 +166,13 @@ class RestMakeCommand extends GeneratorCommand
     {
         return [
             ['force', 'f', InputOption::VALUE_NONE, 'Create the controller even if the controller already exists'],
-            ['model', 'm', InputOption::VALUE_OPTIONAL, 'Create controller for model. Uses name if value is not specified.', false],
+            [
+                'model',
+                'm',
+                InputOption::VALUE_OPTIONAL,
+                'Create controller for model. Uses name if value is not specified.',
+                false,
+            ],
         ];
     }
 }
