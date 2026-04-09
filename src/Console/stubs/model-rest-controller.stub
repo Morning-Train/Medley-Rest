@@ -1,6 +1,6 @@
 <?php
 
-namespace {{ controllernamespace }};
+namespace {{ namespace }};
 
 use MorningMedley\Rest\Abstracts\AbstractRestController;
 use {{ modelnamespace }};
