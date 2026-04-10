@@ -20,7 +20,7 @@ class RestClearCommand extends Command
      *
      * @var string
      */
-    protected $description = 'Remove the rest cache file';
+    protected $description = 'Remove the REST cache file';
 
     /**
      * The filesystem instance.
@@ -51,6 +51,6 @@ class RestClearCommand extends Command
     {
         $this->files->delete(\MorningMedley\Facades\Rest::getCachePath());
 
-        $this->components->info('Rest cache cleared successfully.');
+        $this->components->info('REST cache cleared successfully.');
     }
 }

@@ -24,7 +24,7 @@ class RestCacheCommand extends Command
      *
      * @var string
      */
-    protected $description = 'Create a cache file for faster rest controller loading';
+    protected $description = 'Create a cache file for faster REST controller loading';
 
     /**
      * The filesystem instance.
@@ -70,7 +70,7 @@ class RestCacheCommand extends Command
             $this->components->error('Failed to write cache file.');
         }
 
-        $this->components->info('Rest cached successfully.');
+        $this->components->info('REST cached successfully.');
     }
 
     /**

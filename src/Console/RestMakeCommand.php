@@ -18,7 +18,7 @@ class RestMakeCommand extends GeneratorCommand
      *
      * @var string
      */
-    protected $description = 'Create a new rest controller';
+    protected $description = 'Create a new REST controller';
 
     /**
      * The name and signature of the console command.
@@ -184,12 +184,12 @@ class RestMakeCommand extends GeneratorCommand
     protected function getOptions()
     {
         return [
-            ['force', 'f', InputOption::VALUE_NONE, 'Create the controller even if the controller already exists'],
+            ['force', 'f', InputOption::VALUE_NONE, 'Create the controller even if the controller already exists.'],
             [
                 'model',
                 'm',
                 InputOption::VALUE_OPTIONAL,
-                'Create controller for model. Uses name if value is not specified.',
+                'Create REST controller for a model. Uses "name" if short syntax is used.',
                 false,
             ],
         ];
