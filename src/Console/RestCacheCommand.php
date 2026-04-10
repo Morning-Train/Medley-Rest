@@ -70,7 +70,7 @@ class RestCacheCommand extends Command
             $this->components->error('Failed to write cache file.');
         }
 
-        $this->components->info('Hooks cached successfully.');
+        $this->components->info('Rest cached successfully.');
     }
 
     /**
