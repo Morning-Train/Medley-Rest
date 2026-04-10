@@ -15,6 +15,9 @@ class {{ classname }} extends AbstractRestController
 
     public function getItems(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
+        $page = $request->get_param('page');
+        $perPage = $request->get_param('per_page');
+        $search = $request->get_param('search');
 
         return \rest_ensure_response([]);
     }

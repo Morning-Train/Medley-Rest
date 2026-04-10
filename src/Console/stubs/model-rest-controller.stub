@@ -2,6 +2,7 @@
 
 namespace {{ namespace }};
 
+use Illuminate\Database\Eloquent\Builder;
 use MorningMedley\Rest\Abstracts\AbstractRestController;
 use {{ modelnamespace }};
 
@@ -16,7 +17,19 @@ class {{ classname }} extends AbstractRestController
 
     public function getItems(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
-        $items = {{ modelname }}::all();
+        $page = $request->get_param('page');
+        $perPage = $request->get_param('per_page');
+        $search = $request->get_param('search');
+
+        $items = {{ modelname }}::query()
+            ->when($search, function (Builder $query, $search) {
+                $query->whereLike('name', '%' . $search . '%');
+            })
+            ->when($perPage, function (Builder $query, $perPage) {
+                $query->limit($perPage);
+            })
+            ->offset($page > 1 && $perPage ? $page * $perPage : 0)
+            ->get();
 
         return \rest_ensure_response($items);
     }
