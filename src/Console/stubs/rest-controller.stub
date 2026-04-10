@@ -13,6 +13,31 @@ class {{ classname }} extends AbstractRestController
         return true;
     }
 
+    public function canGetItems(\WP_REST_Request $request): bool
+    {
+        return parent::canGetItems($request);
+    }
+
+    public function canCreateItem(\WP_REST_Request $request): bool
+    {
+        return parent::canCreateItem($request);
+    }
+
+    public function canGetItem(\WP_REST_Request $request): bool
+    {
+        return parent::canGetItem($request);
+    }
+
+    public function canUpdateItem(\WP_REST_Request $request): bool
+    {
+        return parent::canUpdateItem($request);
+    }
+
+    public function canDeleteItem(\WP_REST_Request $request): bool
+    {
+        return parent::canDeleteItem($request);
+    }
+
     public function getItems(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
         $page = $request->get_param('page');
@@ -49,6 +74,11 @@ class {{ classname }} extends AbstractRestController
         return \rest_ensure_response([]);
     }
 
+    /**
+     * The properties of the schema
+     *
+     * @see https://developer.wordpress.org/rest-api/extending-the-rest-api/schema/
+     */
     protected function getSchemaProperties(): array
     {
         return [

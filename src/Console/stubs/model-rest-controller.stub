@@ -15,6 +15,31 @@ class {{ classname }} extends AbstractRestController
         return true;
     }
 
+    public function canGetItems(\WP_REST_Request $request): bool
+    {
+        return parent::canGetItems($request);
+    }
+
+    public function canCreateItem(\WP_REST_Request $request): bool
+    {
+        return parent::canCreateItem($request);
+    }
+
+    public function canGetItem(\WP_REST_Request $request): bool
+    {
+        return parent::canGetItem($request);
+    }
+
+    public function canUpdateItem(\WP_REST_Request $request): bool
+    {
+        return parent::canUpdateItem($request);
+    }
+
+    public function canDeleteItem(\WP_REST_Request $request): bool
+    {
+        return parent::canDeleteItem($request);
+    }
+
     public function getItems(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
         $page = $request->get_param('page');
@@ -37,6 +62,9 @@ class {{ classname }} extends AbstractRestController
     public function createItem(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
         $item = new {{ modelname }}();
+
+        // TODO: Implement create logic
+
         $item->save();
 
         return \rest_ensure_response($item);
@@ -44,16 +72,24 @@ class {{ classname }} extends AbstractRestController
 
     public function getItem(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
-        $id = $request->get_param('id');
-        $item = {{ modelname }}::find($id);
+        $item = $this->getItemInstance($request);
+
+        if (\is_wp_error($item)) {
+            return $item;
+        }
 
         return \rest_ensure_response($item);
    }
 
     public function updateItem(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
-        $id = $request->get_param('id');
-        $item = {{ modelname }}::find($id);
+        $item = $this->getItemInstance($request);
+
+        if (\is_wp_error($item)) {
+            return $item;
+        }
+
+        // TODO: Implement update logic
 
         $item->save();
 
@@ -62,18 +98,42 @@ class {{ classname }} extends AbstractRestController
 
     public function deleteItem(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
-        $id = $request->get_param('id');
-        $item = {{ modelname }}::find($id);
+        $item = $this->getItemInstance($request);
+
+        if (\is_wp_error($item)) {
+            return $item;
+        }
 
         $item->delete();
 
         return \rest_ensure_response($item);
     }
 
+    /**
+     * The properties of the schema
+     *
+     * @see https://developer.wordpress.org/rest-api/extending-the-rest-api/schema/
+     */
     protected function getSchemaProperties(): array
     {
         return [
 
         ];
+    }
+
+    protected function getItemInstance(\WP_REST_Request $request): {{ modelname }}|\WP_Error
+    {
+        $id = $request->get_param('id');
+        $item = {{ modelname }}::find($id);
+
+        if (! $item) {
+            return new \WP_Error(
+                'rest_post_invalid_id',
+                __( 'Invalid item ID.'),
+                ['status' => 404]
+            );
+        }
+
+        return $item;
     }
 }
