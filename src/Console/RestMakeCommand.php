@@ -10,7 +10,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputOption;
 use function Laravel\Prompts\confirm;
 
-#[AsCommand(name: 'make:rest')]
+#[AsCommand(name: 'make:rest-controller')]
 class RestMakeCommand extends GeneratorCommand
 {
     /**
@@ -25,7 +25,7 @@ class RestMakeCommand extends GeneratorCommand
      *
      * @var string
      */
-    protected $name = 'make:rest';
+    protected $name = 'make:rest-controller';
 
     /**
      * The type of file being generated.
