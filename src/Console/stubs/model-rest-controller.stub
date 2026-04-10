@@ -12,32 +12,32 @@ class {{ classname }} extends AbstractRestController
 
     public function permissionCheck(\WP_REST_Request $request): bool
     {
-        return true;
+        throw new \Exception('method {{ resourcename }}::permissionCheck() must be overridden or deleted.');
     }
 
     public function canGetItems(\WP_REST_Request $request): bool
     {
-        return parent::canGetItems($request);
+        throw new \Exception('method {{ resourcename }}::canGetItems() must be overridden or deleted.');
     }
 
     public function canCreateItem(\WP_REST_Request $request): bool
     {
-        return parent::canCreateItem($request);
+        throw new \Exception('method {{ resourcename }}::canCreateItem() must be overridden or deleted.');
     }
 
     public function canGetItem(\WP_REST_Request $request): bool
     {
-        return parent::canGetItem($request);
+        throw new \Exception('method {{ resourcename }}::canGetItem() must be overridden or deleted.');
     }
 
     public function canUpdateItem(\WP_REST_Request $request): bool
     {
-        return parent::canUpdateItem($request);
+        throw new \Exception('method {{ resourcename }}::canUpdateItem() must be overridden or deleted.');
     }
 
     public function canDeleteItem(\WP_REST_Request $request): bool
     {
-        return parent::canDeleteItem($request);
+        throw new \Exception('method {{ resourcename }}::canDeleteItem() must be overridden or deleted.');
     }
 
     public function getItems(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
@@ -61,14 +61,22 @@ class {{ classname }} extends AbstractRestController
 
     public function createItem(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
-        $item = new {{ modelname }}();
+        $item = new House();
 
         // TODO: Implement create logic
 
-        $item->save();
+        $saved = $item->save();
+
+        if (! $saved) {
+            return new \WP_Error(
+                'rest_cannot_create',
+                __('The item cannot be created.'),
+                ['status' => 500]
+            );
+        }
 
         return \rest_ensure_response($item);
-  }
+    }
 
     public function getItem(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
@@ -79,7 +87,7 @@ class {{ classname }} extends AbstractRestController
         }
 
         return \rest_ensure_response($item);
-   }
+    }
 
     public function updateItem(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
@@ -91,7 +99,15 @@ class {{ classname }} extends AbstractRestController
 
         // TODO: Implement update logic
 
-        $item->save();
+        $saved = $item->save();
+
+        if (! $saved) {
+            return new \WP_Error(
+                'rest_cannot_update',
+                __('The item cannot be updated.'),
+                ['status' => 500]
+            );
+        }
 
         return \rest_ensure_response($item);
     }
@@ -104,7 +120,15 @@ class {{ classname }} extends AbstractRestController
             return $item;
         }
 
-        $item->delete();
+        $deleted = $item->delete();
+
+        if (! $deleted) {
+            return new \WP_Error(
+                'rest_cannot_delete',
+                __('The item cannot be deleted.'),
+                array('status' => 500)
+            );
+        }
 
         return \rest_ensure_response($item);
     }
