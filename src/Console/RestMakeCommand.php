@@ -117,7 +117,7 @@ class RestMakeCommand extends GeneratorCommand
     {
         $name = trim($this->argument('name'));
         if (str_ends_with($name, 'Controller')) {
-            $name = substr($name, -10, strlen($name) - 10);
+            $name = substr($name, 0, -10);
         }
 
         return $name;
