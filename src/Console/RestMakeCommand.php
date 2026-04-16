@@ -76,11 +76,14 @@ class RestMakeCommand extends GeneratorCommand implements PromptsForMissingInput
      */
     protected function getPath($name): string
     {
-        return $this->controllerPath($this->getClassName().'.php');
+        return $this->controllerPath($this->getClassName() . '.php');
     }
 
     /**
      * Get the destination directory path.
+     *
+     * @param  string  $file
+     * @return string
      */
     protected function controllerPath(string $file = ''): string
     {
@@ -95,6 +98,7 @@ class RestMakeCommand extends GeneratorCommand implements PromptsForMissingInput
      * Get the full namespace for a given class, without the class name.
      *
      * @param  string  $name
+     * @return string
      */
     protected function getNamespace($name): string
     {
@@ -103,6 +107,8 @@ class RestMakeCommand extends GeneratorCommand implements PromptsForMissingInput
 
     /**
      * Get the rest controller class name
+     *
+     * @return string
      */
     protected function getClassName(): string
     {
@@ -111,6 +117,8 @@ class RestMakeCommand extends GeneratorCommand implements PromptsForMissingInput
 
     /**
      * Get the desired resource name from the input without "Controller".
+     *
+     * @return string
      */
     protected function getNameInput(): string
     {
@@ -127,7 +135,7 @@ class RestMakeCommand extends GeneratorCommand implements PromptsForMissingInput
      *
      * @return string
      */
-    protected function getStub()
+    protected function getStub(): string
     {
         return match ($this->getControllerType()) {
             'basic' => $this->resolveStubPath('/stubs/basic-controller.stub'),
@@ -139,23 +147,31 @@ class RestMakeCommand extends GeneratorCommand implements PromptsForMissingInput
     /**
      * Perform actions after the user was prompted for missing arguments.
      *
+     * @param  InputInterface  $input
+     * @param  OutputInterface  $output
      * @return void
      */
     protected function afterPromptingForMissingArguments(InputInterface $input, OutputInterface $output): void
     {
-        if ($this->didReceiveOptions($input)) {
+        $type = $input->getOption('type');
+
+        if (! in_array($type, ['basic', 'model', 'resource'], true)) {
+            $type = select('Which REST controller type would you like?', [
+                'basic' => 'Basic',
+                'model' => 'Model',
+                'resource' => 'Resource',
+            ]);
+
+            $input->setOption('type', $type);
+        }
+
+        if ($type !== 'model') {
             return;
         }
 
-        $type = select('Which REST controller type would you like?', [
-            'basic' => 'Basic',
-            'model' => 'Model',
-            'resource' => 'Resource',
-        ]);
+        $model = $input->getOption('model');
 
-        $input->setOption('type', $type);
-
-        if ($type !== 'model') {
+        if (! empty($model)) {
             return;
         }
 
@@ -171,6 +187,11 @@ class RestMakeCommand extends GeneratorCommand implements PromptsForMissingInput
         ));
     }
 
+    /**
+     * Get the controller type from the input options, defaulting to "basic" if not provided or invalid.
+     *
+     * @return string
+     */
     protected function getControllerType(): string
     {
         $type = $this->option('type');
@@ -188,15 +209,17 @@ class RestMakeCommand extends GeneratorCommand implements PromptsForMissingInput
      * @param  string  $stub
      * @return string
      */
-    protected function resolveStubPath($stub)
+    protected function resolveStubPath(string $stub): string
     {
         return file_exists($customPath = $this->laravel->basePath(trim($stub, '/')))
             ? $customPath
-            : __DIR__ . $stub;
+            : __DIR__.$stub;
     }
 
     /**
      * Get the console command arguments.
+     *
+     * @return array
      */
     protected function getOptions(): array
     {
