@@ -12,7 +12,32 @@ class {{ classname }} extends AbstractRestController
 
     public function permissionCheck(\WP_REST_Request $request): bool
     {
-        return true;
+        throw new \Exception('method {{ classname }}::permissionCheck() must be overridden or deleted.');
+    }
+
+    public function canGetItems(\WP_REST_Request $request): bool
+    {
+        throw new \Exception('method {{ classname }}::canGetItems() must be overridden or deleted.');
+    }
+
+    public function canCreateItem(\WP_REST_Request $request): bool
+    {
+        throw new \Exception('method {{ classname }}::canCreateItem() must be overridden or deleted.');
+    }
+
+    public function canGetItem(\WP_REST_Request $request): bool
+    {
+        throw new \Exception('method {{ classname }}::canGetItem() must be overridden or deleted.');
+    }
+
+    public function canUpdateItem(\WP_REST_Request $request): bool
+    {
+        throw new \Exception('method {{ classname }}::canUpdateItem() must be overridden or deleted.');
+    }
+
+    public function canDeleteItem(\WP_REST_Request $request): bool
+    {
+        throw new \Exception('method {{ classname }}::canDeleteItem() must be overridden or deleted.');
     }
 
     public function getItems(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
@@ -37,43 +62,102 @@ class {{ classname }} extends AbstractRestController
     public function createItem(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
         $item = new {{ modelname }}();
-        $item->save();
+
+        // TODO: Implement create logic
+
+        $saved = $item->save();
+
+        if (! $saved) {
+            return new \WP_Error(
+                'rest_cannot_create',
+                __('The item cannot be created.'),
+                ['status' => 500]
+            );
+        }
 
         return \rest_ensure_response($item);
-  }
+    }
 
     public function getItem(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
-        $id = $request->get_param('id');
-        $item = {{ modelname }}::find($id);
+        $item = $this->getItemByRequest($request);
+
+        if (\is_wp_error($item)) {
+            return $item;
+        }
 
         return \rest_ensure_response($item);
-   }
+    }
 
     public function updateItem(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
-        $id = $request->get_param('id');
-        $item = {{ modelname }}::find($id);
+        $item = $this->getItemByRequest($request);
 
-        $item->save();
+        if (\is_wp_error($item)) {
+            return $item;
+        }
+
+        // TODO: Implement update logic
+
+        $saved = $item->save();
+
+        if (! $saved) {
+            return new \WP_Error(
+                'rest_cannot_update',
+                __('The item cannot be updated.'),
+                ['status' => 500]
+            );
+        }
 
         return \rest_ensure_response($item);
     }
 
     public function deleteItem(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
-        $id = $request->get_param('id');
-        $item = {{ modelname }}::find($id);
+        $item = $this->getItemByRequest($request);
 
-        $item->delete();
+        if (\is_wp_error($item)) {
+            return $item;
+        }
+
+        $deleted = $item->delete();
+
+        if (! $deleted) {
+            return new \WP_Error(
+                'rest_cannot_delete',
+                __('The item cannot be deleted.'),
+                array('status' => 500)
+            );
+        }
 
         return \rest_ensure_response($item);
     }
 
+    /**
+     * The properties of the schema
+     *
+     * @see https://developer.wordpress.org/rest-api/extending-the-rest-api/schema/
+     */
     protected function getSchemaProperties(): array
     {
         return [
 
         ];
+    }
+
+    protected function getItemByRequest(\WP_REST_Request $request): {{ modelname }}|\WP_Error
+    {
+        $id = $request->get_param($this->primaryKey);
+        $item = {{ modelname }}::find($id);
+
+        if (! $item) {
+            return new \WP_Error(
+                'rest_post_invalid_id',
+                __( 'Invalid item ID.'),
+                ['status' => 404]
+            );
+        }
+
+        return $item;
     }
 }

@@ -10,7 +10,32 @@ class {{ classname }} extends AbstractRestController
 
     public function permissionCheck(\WP_REST_Request $request): bool
     {
-        return true;
+        throw new \Exception('method {{ classname }}::permissionCheck() must be overridden or deleted.');
+    }
+
+    public function canGetItems(\WP_REST_Request $request): bool
+    {
+        throw new \Exception('method {{ classname }}::canGetItems() must be overridden or deleted.');
+    }
+
+    public function canCreateItem(\WP_REST_Request $request): bool
+    {
+        throw new \Exception('method {{ classname }}::canCreateItem() must be overridden or deleted.');
+    }
+
+    public function canGetItem(\WP_REST_Request $request): bool
+    {
+        throw new \Exception('method {{ classname }}::canGetItem() must be overridden or deleted.');
+    }
+
+    public function canUpdateItem(\WP_REST_Request $request): bool
+    {
+        throw new \Exception('method {{ classname }}::canUpdateItem() must be overridden or deleted.');
+    }
+
+    public function canDeleteItem(\WP_REST_Request $request): bool
+    {
+        throw new \Exception('method {{ classname }}::canDeleteItem() must be overridden or deleted.');
     }
 
     public function getItems(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
@@ -49,6 +74,11 @@ class {{ classname }} extends AbstractRestController
         return \rest_ensure_response([]);
     }
 
+    /**
+     * The properties of the schema
+     *
+     * @see https://developer.wordpress.org/rest-api/extending-the-rest-api/schema/
+     */
     protected function getSchemaProperties(): array
     {
         return [

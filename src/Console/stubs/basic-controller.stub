@@ -7,7 +7,7 @@ use MorningMedley\Rest\Contracts\RestController;
 class {{ classname }} implements RestController
 {
     public function registerRoutes(): void{
-        throw new \Exception('method {{ resourcename }}::registerRoutes() must be implemented.');
+        throw new \Exception('method {{ classname }}::registerRoutes() must be implemented.');
 
         \register_rest_route(
             config('rest.namespace', 'medley/v1'),

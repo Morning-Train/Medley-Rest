@@ -12,7 +12,8 @@ abstract class AbstractRestController implements RestController
     /** @var array The REST resource schema */
     protected array $schema;
 
-    protected string $idRegex = '[\d]+';
+    protected string $primaryKey = 'id';
+    protected string $primaryKeyRegex = '[\d]+';
 
     protected function getNamespace(): string
     {
@@ -47,7 +48,7 @@ abstract class AbstractRestController implements RestController
 
         \register_rest_route(
             $this->getNamespace(),
-            '/' . $this->resource . '/(?P<id>' . $this->idRegex . ')',
+            '/' . $this->resource . "/(?P<{$this->primaryKey}>{$this->primaryKeyRegex})",
             [
                 [
                     'methods' => \WP_REST_Server::READABLE,
@@ -224,6 +225,7 @@ abstract class AbstractRestController implements RestController
                 'description' => __('Maximum number of items to be returned in result set.'),
                 'type' => 'integer',
                 'minimum' => 1,
+                'default' => 10,
                 'sanitize_callback' => 'absint',
                 'validate_callback' => 'rest_validate_request_arg',
             ],
