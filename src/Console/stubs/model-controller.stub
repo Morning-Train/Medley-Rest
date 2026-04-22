@@ -80,7 +80,7 @@ class {{ classname }} extends AbstractRestController
 
     public function getItem(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
-        $item = $this->getItemInstance($request);
+        $item = $this->getItemByRequest($request);
 
         if (\is_wp_error($item)) {
             return $item;
@@ -91,7 +91,7 @@ class {{ classname }} extends AbstractRestController
 
     public function updateItem(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
-        $item = $this->getItemInstance($request);
+        $item = $this->getItemByRequest($request);
 
         if (\is_wp_error($item)) {
             return $item;
@@ -114,7 +114,7 @@ class {{ classname }} extends AbstractRestController
 
     public function deleteItem(\WP_REST_Request $request): \WP_REST_Response|\WP_Error
     {
-        $item = $this->getItemInstance($request);
+        $item = $this->getItemByRequest($request);
 
         if (\is_wp_error($item)) {
             return $item;
@@ -145,9 +145,9 @@ class {{ classname }} extends AbstractRestController
         ];
     }
 
-    protected function getItemInstance(\WP_REST_Request $request): {{ modelname }}|\WP_Error
+    protected function getItemByRequest(\WP_REST_Request $request): {{ modelname }}|\WP_Error
     {
-        $id = $request->get_param('id');
+        $id = $request->get_param($this->primaryKey);
         $item = {{ modelname }}::find($id);
 
         if (! $item) {

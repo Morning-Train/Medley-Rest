@@ -158,8 +158,8 @@ class RestMakeCommand extends GeneratorCommand implements PromptsForMissingInput
         if (! in_array($type, ['basic', 'model', 'resource'], true)) {
             $type = select('Which REST controller type would you like?', [
                 'basic' => 'Basic',
-                'model' => 'Model',
-                'resource' => 'Resource',
+                'model' => 'Model Resource',
+                'resource' => 'Generic Resource',
             ]);
 
             $input->setOption('type', $type);
