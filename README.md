@@ -1,10 +1,8 @@
-# Morningmedley Rest
+# Rest
 
-A simple REST utility
+API for structured REST resource registration.
 
-This framework is currently in beta and full documentation is coming shortly.
+## Resources
 
-Expected 1.0.0 release mid to late 2026.
-
-## Installation
-`composer install morningmedley/medley`
+- [Documentation](https://morningmedley.dev/docs/modules/rest/)
+- [Contributing](https://morningmedley.dev/docs/contributing/)
